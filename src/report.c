@@ -1,0 +1,75 @@
+#include "report.h"
+
+#include<stdlib.h>
+#include<stdio.h>
+
+#ifndef __linux__ 
+#define COLOR_INFO "\033[1;32m"  //green
+#define COLOR_WARN "\033[1;33m"   // yellow
+#define COLOR_ERROR "\033[1;31m"  //red
+#define COLOR_RESET "\033[0m"      //reset
+#else
+#define COLOR_INFO ""
+#define COLOR_WARN ""
+#define COLOR_ERROR ""
+#define COLOR_RESET ""
+
+
+#endif
+
+
+void print_summary(const AnalysisResult *result , int error_only){
+
+    if(!result) return ;
+
+    if(error_only){
+        printf(COLOR_ERROR "Errors Summary\033[0m\n") ;
+        printf("-----------------------------\n") ;
+        printf("Total Errors : %d\n" , result->error_count) ;
+    }
+    else {
+        printf("Log Summary\n");
+        printf("-----------------------\n") ;
+        printf("Total lines : %d\n" , result->total_line) ;
+        printf(COLOR_INFO "INFO                    : %'d\033[0m\n" , result->info_count);
+        printf(COLOR_INFO "WARN                    : %'d\033[0m\n" , result->warn_count);
+        printf(COLOR_INFO "ERROR                    : %'d\033[0m\n" , result->error_count);
+    }
+
+
+}
+
+
+
+
+
+void print_top_errors(const AnalysisResult *result , int top_n){
+
+    if(!result || top_n <=0 ){
+        return ;
+    }
+
+    if(result->error_count_unique==0){
+        printf("\nNo errors found.\n");
+        return ;
+    }
+
+    ErrorEntry *top_errors = malloc(top_n * sizeof(ErrorEntry)) ;
+    if(!top_errors) return ;
+
+    get_top_errors(result , top_n , top_errors) ;
+
+    printf("\nTOP %d Erros: \n" , top_n) ;
+    printf("-----------------------\n") ;
+
+    for(int i=0 ; i< top_n && result->error_count_unique ; i++){
+        printf("%d. %s (%d Occurences)\n", i+1 ,top_errors[i].message , top_errors[i].count ) ;
+    }
+
+
+    free(top_errors) ;
+
+}
+
+
+
